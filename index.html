@@ -314,9 +314,9 @@ $("#volver").onclick = () => { $("#historial").hidden = true; $("#inicio").hidde
 
 $("#exportar").onclick = () => {
   const q = t => '"' + String(t).replace(/"/g, '""') + '"';
-  const filas = [["Fecha", "Tipo", "Concepto", "Proveedor", "Importe"]].concat(
+  const filas = [["Fecha", "Tipo", "Concepto", "Importe"]].concat(
     [...datos].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d =>
-      [fecha(d.fecha), NOMBRE[d.tipo], d.concepto, d.proveedor, String(d.importe).replace(".", ",")]));
+      [fecha(d.fecha), NOMBRE[d.tipo], d.concepto, String(d.importe).replace(".", ",")]));
   const csv = "﻿" + filas.map(r => r.map(q).join(";")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
