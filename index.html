@@ -18,7 +18,7 @@
   header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
   h1{font-size:20px;margin:0}
   button{font:inherit;cursor:pointer}
-  .hist{background:var(--texto);color:var(--fondo);border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+  .hist{display:block;width:100%;margin-bottom:12px;background:var(--texto);color:var(--fondo);border:0;border-radius:10px;padding:12px;font-weight:700}
   .tarjeta{background:var(--tarjeta);border-radius:14px;padding:14px;margin-bottom:12px;border-top:5px solid var(--c)}
   .tarjeta h2{margin:0 0 10px;font-size:17px;color:var(--c)}
   input{width:100%;font:inherit;padding:11px;border:1px solid var(--borde);border-radius:10px;
@@ -68,7 +68,8 @@
 </div>
 
 <section id="inicio">
-  <header><h1>Obra de casa</h1><button class="hist" id="verHistorial">Historial</button></header>
+  <h1 style="margin-bottom:10px">Obra de casa</h1>
+  <button class="hist" id="verHistorial">Historial</button>
 
   <form class="tarjeta" data-tipo="general" style="--c:var(--general)">
     <h2>General</h2>
