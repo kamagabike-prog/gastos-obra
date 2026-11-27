@@ -264,10 +264,7 @@ function pintarHistorial() {
   const bal = padre - cuenta;
   $("#resumen").innerHTML = `
     <div class="caja"><span>Total gastado</span><b>${eur(gastos)}</b></div>
-    <div class="caja"><span>Aportado por mi padre</span><b>${eur(padre)}</b></div>
-    <div class="caja"><span>Entregado a cuenta</span><b>${eur(cuenta)}</b></div>
-    <div class="caja"><span>Pagado por mí</span><b>${eur(gastos - padre)}</b></div>
-    <div class="caja balance"><span>${bal > 0 ? "Le debo a mi padre" : bal < 0 ? "Le he entregado de más" : "Estamos en paz"}</span>
+    <div class="caja"><span>${bal > 0 ? "Le debo a mi padre" : bal < 0 ? "Le he entregado de más" : "Estamos en paz"}</span>
       <b class="${bal > 0 ? "debo" : "favor"}">${eur(Math.abs(bal))}</b></div>`;
 
   const por = {};
