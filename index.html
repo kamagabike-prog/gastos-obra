@@ -19,14 +19,20 @@
   h1{font-size:20px;margin:0}
   button{font:inherit;cursor:pointer}
   .hist{display:block;width:100%;margin-bottom:12px;background:var(--texto);color:var(--fondo);border:0;border-radius:10px;padding:12px;font-weight:700}
-  .tarjeta{background:var(--tarjeta);border-radius:14px;padding:14px;margin-bottom:12px;border-top:5px solid var(--c)}
-  .tarjeta h2{margin:0 0 10px;font-size:17px;color:var(--c)}
+  .tarjeta{margin-bottom:12px}
+  .cab{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:10px;
+    padding:12px;color:#fff;background:var(--c);font-weight:700}
+  .cab i{font-style:normal;transition:transform .2s}
+  .cab[aria-expanded=true] i{transform:rotate(180deg)}
+  .cuerpo{background:var(--tarjeta);border-radius:0 0 12px 12px;padding:12px;margin-top:-4px;border:2px solid var(--c);border-top:0}
+  .cuerpo input:last-of-type{margin-bottom:8px}
   input{width:100%;font:inherit;padding:11px;border:1px solid var(--borde);border-radius:10px;
     background:var(--fondo);color:var(--texto);margin-bottom:8px}
   .fila{display:flex;gap:8px}
   .fila input:first-child{flex:2}.fila input:last-child{flex:1}
   .guardar{width:100%;border:0;border-radius:10px;padding:12px;color:#fff;background:var(--c);font-weight:700}
-  .ultimo{font-size:14px;color:var(--suave);margin-top:8px;min-height:1em}
+  .ultimo{font-size:14px;color:var(--suave);margin-top:6px}
+  .ultimo:empty{display:none}
   .resumen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
   .caja{background:var(--tarjeta);border-radius:12px;padding:12px}
   .caja b{display:block;font-size:20px}
@@ -72,23 +78,32 @@
   <button class="hist" id="verHistorial">Historial</button>
 
   <form class="tarjeta" data-tipo="general" style="--c:var(--general)">
-    <h2>General</h2>
-    <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
-    <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
-    <button class="guardar">Anotar</button><div class="ultimo"></div>
+    <button type="button" class="cab" aria-expanded="false"><span>General</span><i>▾</i></button>
+    <div class="cuerpo" hidden>
+      <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
+      <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
+      <button class="guardar">Anotar</button>
+    </div>
+    <div class="ultimo"></div>
   </form>
 
   <form class="tarjeta" data-tipo="padre" style="--c:var(--padre)">
-    <h2>Padre (lo paga él)</h2>
-    <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
-    <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
-    <button class="guardar">Anotar</button><div class="ultimo"></div>
+    <button type="button" class="cab" aria-expanded="false"><span>Padre (lo paga él)</span><i>▾</i></button>
+    <div class="cuerpo" hidden>
+      <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
+      <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
+      <button class="guardar">Anotar</button>
+    </div>
+    <div class="ultimo"></div>
   </form>
 
   <form class="tarjeta" data-tipo="cuenta" style="--c:var(--cuenta)">
-    <h2>A cuenta (entrego a mi padre)</h2>
-    <div class="fila"><input name="concepto" placeholder="Concepto" autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
-    <button class="guardar">Anotar</button><div class="ultimo"></div>
+    <button type="button" class="cab" aria-expanded="false"><span>A cuenta (entrego a mi padre)</span><i>▾</i></button>
+    <div class="cuerpo" hidden>
+      <div class="fila"><input name="concepto" placeholder="Concepto" autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
+      <button class="guardar">Anotar</button>
+    </div>
+    <div class="ultimo"></div>
   </form>
   <datalist id="provs"></datalist>
   <div class="estado" id="estado"></div>
@@ -192,7 +207,17 @@ function numero(t) {
   return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
 }
 
+function plegar(f, abrir) {
+  f.querySelector(".cuerpo").hidden = !abrir;
+  f.querySelector(".cab").setAttribute("aria-expanded", abrir);
+}
 document.querySelectorAll("form.tarjeta").forEach(f => {
+  f.querySelector(".cab").addEventListener("click", () => {
+    const abrir = f.querySelector(".cuerpo").hidden;
+    document.querySelectorAll("form.tarjeta").forEach(o => plegar(o, false));
+    plegar(f, abrir);
+    if (abrir) f.querySelector("input").focus();
+  });
   f.addEventListener("submit", e => {
     e.preventDefault();
     const tipo = f.dataset.tipo, imp = numero(f.importe.value);
@@ -201,7 +226,7 @@ document.querySelectorAll("form.tarjeta").forEach(f => {
       concepto: f.concepto.value.trim() || (tipo === "cuenta" ? "Entrega a cuenta" : "Sin concepto"),
       proveedor: f.proveedor ? f.proveedor.value.trim() : "", importe: imp };
     datos.push(d); guardarLocal();
-    f.reset();
+    f.reset(); plegar(f, false);
     f.querySelector(".ultimo").textContent = "✓ " + d.concepto + " · " + eur(imp);
     refrescar(); sincronizar();
   });
