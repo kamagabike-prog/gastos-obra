@@ -1,5 +1,5 @@
-const V = "gastos-obra-1";
-const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icono.svg"];
+﻿const V = "gastos-obra-2";
+const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icono.svg", "fondo.jpg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(ARCHIVOS))));
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x))))));
