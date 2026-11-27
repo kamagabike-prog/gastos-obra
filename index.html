@@ -95,7 +95,6 @@
     <button type="button" class="cab" aria-expanded="false"><span>General</span><i>▾</i></button>
     <div class="cuerpo" hidden>
       <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
-      <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
       <button class="guardar">Anotar</button>
     </div>
     <div class="ultimo"></div>
@@ -105,7 +104,6 @@
     <button type="button" class="cab" aria-expanded="false"><span>Padre (lo paga él)</span><i>▾</i></button>
     <div class="cuerpo" hidden>
       <div class="fila"><input name="concepto" placeholder="Concepto" required autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
-      <input name="proveedor" placeholder="Proveedor (opcional)" autocomplete="off" list="provs">
       <button class="guardar">Anotar</button>
     </div>
     <div class="ultimo"></div>
@@ -119,7 +117,6 @@
     </div>
     <div class="ultimo"></div>
   </form>
-  <datalist id="provs"></datalist>
   <div class="estado" id="estado"></div>
 </section>
 
@@ -127,7 +124,6 @@
   <header><button class="volver" id="volver">← Volver</button><h1>Historial</h1></header>
   <div class="resumen" id="resumen"></div>
   <button class="hist" id="verConceptos">Gastos por concepto</button>
-  <h3>Total por proveedor</h3><div id="porProv"></div>
   <h3>Movimientos</h3><div id="lista"></div>
   <button class="exp" id="exportar">Exportar a Excel (CSV)</button>
   <div class="estado" id="estado2"></div>
@@ -254,8 +250,6 @@ document.querySelectorAll("form.tarjeta").forEach(f => {
 });
 
 function refrescar() {
-  const set = [...new Set(datos.map(d => d.proveedor).filter(Boolean))].sort();
-  $("#provs").innerHTML = set.map(p => `<option value="${esc(p)}">`).join("");
   if (!$("#historial").hidden) pintarHistorial();
   const pend = datos.filter(x => x.pend).length + borrados.length;
   if (pend && !$("#estado").classList.contains("mal")) estado("Guardando…", false);
@@ -271,12 +265,6 @@ function pintarHistorial() {
     <div class="caja"><span>${bal > 0 ? "Le debo a mi padre" : bal < 0 ? "Le he entregado de más" : "Estamos en paz"}</span>
       <b class="${bal > 0 ? "debo" : "favor"}">${eur(Math.abs(bal))}</b></div>`;
 
-  const por = {};
-  datos.filter(d => d.tipo !== "cuenta").forEach(d => { const k = d.proveedor || "Sin proveedor"; por[k] = (por[k] || 0) + d.importe; });
-  const filas = Object.entries(por).sort((a, b) => b[1] - a[1]);
-  $("#porProv").innerHTML = filas.length
-    ? filas.map(([k, v]) => `<div class="item"><span>${esc(k)}</span><span class="imp">${eur(v)}</span></div>`).join("")
-    : '<div class="vacio">Sin datos</div>';
 
   const orden = [...datos].sort((a, b) => b.fecha.localeCompare(a.fecha));
   $("#lista").innerHTML = orden.length ? orden.map(d => `
