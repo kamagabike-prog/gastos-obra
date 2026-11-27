@@ -47,6 +47,12 @@
   .item .imp{font-weight:700;white-space:nowrap}
   .item .x{background:none;border:0;color:var(--rojo);font-size:20px;padding:0 4px}
   .marca{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+  .grupo{background:var(--tarjeta);border-radius:10px;margin-bottom:6px;padding:0 12px}
+  .grupo summary{display:flex;justify-content:space-between;gap:10px;padding:11px 0;cursor:pointer;list-style:none}
+  .grupo summary::-webkit-details-marker{display:none}
+  .grupo summary small{color:var(--suave);font-weight:400}
+  .grupo .sub{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--borde);font-size:14px;color:var(--suave)}
+  .grupo[open] summary{padding-bottom:8px}
   .vacio{color:var(--suave);text-align:center;padding:14px}
   .volver{background:none;border:0;color:var(--general);font-weight:600;padding:0}
   .exp{background:var(--tarjeta);border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:10px;width:100%;margin-top:14px}
@@ -112,10 +118,17 @@
 <section id="historial" hidden>
   <header><button class="volver" id="volver">← Volver</button><h1>Historial</h1></header>
   <div class="resumen" id="resumen"></div>
+  <button class="hist" id="verConceptos">Gastos por concepto</button>
   <h3>Total por proveedor</h3><div id="porProv"></div>
   <h3>Movimientos</h3><div id="lista"></div>
   <button class="exp" id="exportar">Exportar a Excel (CSV)</button>
   <div class="estado" id="estado2"></div>
+</section>
+
+<section id="conceptos" hidden>
+  <header><button class="volver" id="volverConceptos">← Historial</button><h1>Por concepto</h1></header>
+  <div class="resumen"><div class="caja balance"><span>Total gastado (General + Padre)</span><b id="totalConceptos"></b></div></div>
+  <div id="listaConceptos"></div>
 </section>
 
 <script>
@@ -279,7 +292,31 @@ $("#lista").addEventListener("click", e => {
   }
 });
 
-$("#verHistorial").onclick = () => { pintarHistorial(); $("#inicio").hidden = true; $("#historial").hidden = false; scrollTo(0, 0); sincronizar(); };
+const clave = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function pintarConceptos() {
+  const g = {};
+  datos.filter(d => d.tipo !== "cuenta").forEach(d => {
+    const k = clave(d.concepto) || "sin concepto";
+    const e = g[k] || (g[k] = { nombres: {}, total: 0, items: [] });
+    const n = d.concepto.trim();
+    e.nombres[n] = (e.nombres[n] || 0) + 1;
+    e.total += d.importe; e.items.push(d);
+  });
+  const filas = Object.values(g).map(e => {
+    e.nombre = Object.entries(e.nombres).sort((a, b) => b[1] - a[1])[0][0];
+    e.nombre = e.nombre.charAt(0).toUpperCase() + e.nombre.slice(1);
+    return e;
+  }).sort((a, b) => b.total - a.total);
+  $("#totalConceptos").textContent = eur(filas.reduce((a, e) => a + e.total, 0));
+  $("#listaConceptos").innerHTML = filas.length ? filas.map((e, i) => `
+    <details class="grupo"><summary><span>${esc(e.nombre)} <small>×${e.items.length}</small></span><b>${eur(e.total)}</b></summary>
+      ${e.items.sort((a, b) => b.fecha.localeCompare(a.fecha)).map(d => `<div class="sub"><span>${fecha(d.fecha)}${d.tipo === "padre" ? " · Padre" : ""}${d.proveedor ? " · " + esc(d.proveedor) : ""}</span><span>${eur(d.importe)}</span></div>`).join("")}
+    </details>`).join("") : '<div class="vacio">Todavía no hay gastos</div>';
+}
+$("#verConceptos").onclick = () => { pintarConceptos(); $("#historial").hidden = true; $("#conceptos").hidden = false; scrollTo(0, 0); };
+$("#volverConceptos").onclick = () => { $("#conceptos").hidden = true; $("#historial").hidden = false; pintarHistorial(); };
+
+$("#verHistorial").onclick =() => { pintarHistorial(); $("#inicio").hidden = true; $("#historial").hidden = false; scrollTo(0, 0); sincronizar(); };
 $("#volver").onclick = () => { $("#historial").hidden = true; $("#inicio").hidden = false; };
 
 $("#exportar").onclick = () => {
