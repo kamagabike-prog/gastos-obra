@@ -112,7 +112,7 @@
   <form class="tarjeta" data-tipo="cuenta" style="--c:var(--cuenta)">
     <button type="button" class="cab" aria-expanded="false"><span>A cuenta (entrego a mi padre)</span><i>▾</i></button>
     <div class="cuerpo" hidden>
-      <div class="fila"><input name="concepto" placeholder="Concepto" autocomplete="off"><input name="importe" placeholder="€" inputmode="decimal" required></div>
+      <input name="importe" placeholder="Importe €" inputmode="decimal" required>
       <button class="guardar">Anotar</button>
     </div>
     <div class="ultimo"></div>
@@ -240,7 +240,7 @@ document.querySelectorAll("form.tarjeta").forEach(f => {
     const tipo = f.dataset.tipo, imp = numero(f.importe.value);
     if (imp === null) { f.importe.focus(); return; }
     const d = { id: uuid(), tipo, fecha: new Date().toISOString(), pend: true,
-      concepto: f.concepto.value.trim() || (tipo === "cuenta" ? "Entrega a cuenta" : "Sin concepto"),
+      concepto: tipo === "cuenta" ? "Entrega a cuenta" : (f.concepto.value.trim() || "Sin concepto"),
       proveedor: f.proveedor ? f.proveedor.value.trim() : "", importe: imp };
     datos.push(d); guardarLocal();
     f.reset(); plegar(f, false);
